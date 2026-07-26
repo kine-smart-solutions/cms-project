@@ -1,0 +1,11 @@
+{% load wagtailcore_tags %}
+<div id="site-notice" class="site-notice site-notice--{{ notice.display_style }}" data-notice-id="{{ notice.id }}">
+    <div class="site-notice__box">
+        <button type="button" class="site-notice__close" data-notice-close aria-label="Dismiss notice">&times;</button>
+        <h3>{{ notice.title }}</h3>
+        <div>{{ notice.body|richtext }}</div>
+        {% if notice.link_url %}
+            <a href="{{ notice.link_url }}" class="btn btn-secondary">{{ notice.link_text }}</a>
+        {% endif %}
+    </div>
+</div>

@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+{% load static wagtailimages_tags %}
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}{{ page.title }}{% endblock %}</title>
+    {% if theme %}
+    <style>
+        :root {
+            --brand-primary: {{ theme.primary_color }};
+            --brand-secondary: {{ theme.secondary_color }};
+            --brand-font: {{ theme.font_family }};
+        }
+    </style>
+    {% endif %}
+    <link rel="stylesheet" href="{% static 'css/site.css' %}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+    {% if active_notice %}
+        {% include "notices/notice.html" with notice=active_notice %}
+    {% endif %}
+
+    <header class="site-header">
+        {% if theme.logo %}
+            {% image theme.logo original as logo %}
+            <img src="{{ logo.url }}" alt="Logo" class="site-logo">
+        {% endif %}
+        {% block nav %}{% endblock %}
+    </header>
+
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="site-footer">
+        {% block footer %}
+            <p>&copy; {% now "Y" %} {{ page.title }}</p>
+        {% endblock %}
+    </footer>
+
+    <script src="{% static 'notices.js' %}" defer></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

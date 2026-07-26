@@ -1,0 +1,10 @@
+{% load wagtailimages_tags %}
+<section class="block-gallery">
+    {% if value.heading %}<h2>{{ value.heading }}</h2>{% endif %}
+    <div class="block-gallery__grid">
+        {% for img in value.images %}
+            {% image img fill-600x400 as thumb %}
+            <img src="{{ thumb.url }}" alt="{{ img.title }}" loading="lazy">
+        {% endfor %}
+    </div>
+</section>

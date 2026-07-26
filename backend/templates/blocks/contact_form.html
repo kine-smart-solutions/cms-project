@@ -1,0 +1,5 @@
+<section class="block-contact-form" id="contact">
+    <h2>{{ value.heading }}</h2>
+    {% if value.intro %}<p>{{ value.intro }}</p>{% endif %}
+    {% include "forms/contact_form_snippet.html" %}
+</section>

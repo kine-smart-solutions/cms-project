@@ -1,0 +1,93 @@
+services:
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./caddy/Caddyfile:/etc/caddy/Caddyfile
+      - caddy_data:/data
+      - caddy_config:/config
+      - static_volume:/srv/static
+      - media_volume:/srv/media
+    depends_on:
+      - web
+      - frontend
+    networks:
+      - cms_net
+
+  # Public site: server-renders Wagtail content as React, one app for every
+  # tenant. Picks the client from the Host header Caddy passes through.
+  frontend:
+    build: ./frontend
+    restart: unless-stopped
+    environment:
+      - WAGTAIL_API_BASE=http://web:8000
+    depends_on:
+      - web
+    networks:
+      - cms_net
+
+  web:
+    build: ./backend
+    restart: unless-stopped
+    command: gunicorn config.wsgi:application --bind 0.0.0.0:8000 --workers 3
+    # No published port on purpose: Caddy reaches this over cms_net, and the
+    # /api/ endpoints are meant to stay internal. Publishing 8000 would expose
+    # them (and the admin) directly, bypassing TLS. The dev override republishes
+    # it locally.
+    volumes:
+      - static_volume:/app/staticfiles
+      - media_volume:/app/media
+    env_file:
+      - .env
+    depends_on:
+      - db
+      - redis
+    networks:
+      - cms_net
+
+  worker:
+    build: ./backend
+    restart: unless-stopped
+    command: celery -A config worker -l info
+    volumes:
+      - media_volume:/app/media
+    env_file:
+      - .env
+    depends_on:
+      - db
+      - redis
+    networks:
+      - cms_net
+
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    env_file:
+      - .env
+    networks:
+      - cms_net
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    volumes:
+      - redis_data:/data
+    networks:
+      - cms_net
+
+volumes:
+  postgres_data:
+  redis_data:
+  static_volume:
+  media_volume:
+  caddy_data:
+  caddy_config:
+
+networks:
+  cms_net:
+    driver: bridge

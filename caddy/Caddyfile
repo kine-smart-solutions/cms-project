@@ -1,0 +1,68 @@
+# One block per client site. Caddy auto-provisions TLS for real domains; the
+# http:// prefix on .localhost keeps local dev on plain HTTP.
+#
+# Routing contract, identical for every tenant:
+#   /cms-admin, /django-admin, /docs  -> Django (Wagtail editor)
+#   /files, /contact                  -> Django (downloads, form post)
+#   /static, /media                   -> files on disk
+#   everything else                   -> Next.js (the public site)
+#
+# /api/* is deliberately absent: Django's JSON API is internal-only and the
+# frontend reaches it over the Docker network. Do not add a route for it.
+
+(cms_site) {
+	encode gzip
+
+	handle /cms-admin/* {
+		reverse_proxy web:8000
+	}
+	handle /django-admin/* {
+		reverse_proxy web:8000
+	}
+	handle /docs/* {
+		reverse_proxy web:8000
+	}
+	handle /files/* {
+		reverse_proxy web:8000
+	}
+	handle /contact/* {
+		reverse_proxy web:8000
+	}
+
+	handle_path /static/* {
+		root * /srv/static
+		file_server
+	}
+	handle_path /media/* {
+		root * /srv/media
+		file_server
+	}
+
+	# The public site.
+	handle {
+		reverse_proxy frontend:3000
+	}
+
+	log {
+		output file /data/access.log
+	}
+}
+
+# Pilot: Bharatpur Water Supply Management Board (schema 'bwsmb').
+http://bwsmb.localhost {
+	import cms_site
+}
+
+# Hotel Star Chitwan (schema 'hotelstar').
+http://hotelstarchitwan.localhost {
+	import cms_site
+}
+
+# Add each client site the same way, then register the tenant + domain so
+# django-tenants can resolve it:
+# theirdomain.com, www.theirdomain.com {
+#     import cms_site
+# }
+
+# Once you have many sites, switch to a wildcard block with DNS-01 challenge
+# instead of one block per domain (needs a Caddy DNS plugin for your registrar).

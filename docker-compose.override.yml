@@ -1,0 +1,34 @@
+# Local dev only. Docker Compose loads this automatically on top of
+# docker-compose.yml, so `docker compose up -d` gets a live edit loop:
+# your templates/CSS/Python/React are bind-mounted and reload on change.
+#
+# ON THE VPS, BYPASS THIS FILE EXPLICITLY:
+#   docker compose -f docker-compose.yml up -d --build
+# otherwise production would serve bind-mounted host code, run Next in dev
+# mode, and republish Django's internal API on port 8000.
+
+services:
+  web:
+    command: gunicorn config.wsgi:application --bind 0.0.0.0:8000 --workers 3 --reload
+    # Handy for curling the API and running manage.py against it directly.
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend:/app
+      - static_volume:/app/staticfiles
+      - media_volume:/app/media
+
+  worker:
+    volumes:
+      - ./backend:/app
+      - media_volume:/app/media
+
+  frontend:
+    command: npm run dev
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./frontend:/app
+      # Keep the image's node_modules and build cache; the host has neither.
+      - /app/node_modules
+      - /app/.next

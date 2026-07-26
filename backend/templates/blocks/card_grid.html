@@ -1,0 +1,17 @@
+{% load wagtailimages_tags %}
+<section class="block-card-grid">
+    {% if value.heading %}<h2>{{ value.heading }}</h2>{% endif %}
+    <div class="block-card-grid__grid">
+        {% for card in value.cards %}
+            <div class="card">
+                {% if card.image %}
+                    {% image card.image fill-256x256 as card_img %}
+                    <img src="{{ card_img.url }}" alt="{{ card.image.title }}" class="card__image">
+                {% endif %}
+                <h3>{{ card.title }}</h3>
+                {% if card.description %}<p>{{ card.description }}</p>{% endif %}
+                {% if card.link_url %}<a href="{{ card.link_url }}">Learn more</a>{% endif %}
+            </div>
+        {% endfor %}
+    </div>
+</section>

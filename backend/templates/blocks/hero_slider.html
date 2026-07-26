@@ -1,0 +1,28 @@
+{% load wagtailimages_tags %}
+{# Backs Wagtail's admin preview only -- the live site renders this block with
+   frontend/components/blocks/HeroSlider.tsx. Preview is deliberately static:
+   it shows the first slide, with no JS and no per-slide overlay colour. #}
+<section class="block-hero block-hero--slider">
+    {% for slide in value.slides %}
+        {% if forloop.first %}
+            <div class="block-hero__slide is-active">
+                {% if slide.image %}
+                    {% image slide.image fill-1920x900 as bg %}
+                    <div class="block-hero__bg" style="background-image:url('{{ bg.url }}')"></div>
+                    <div class="block-hero__overlay"></div>
+                {% endif %}
+                {% if slide.heading or slide.subheading %}
+                    <div class="block-hero__content">
+                        {% if slide.heading %}<h1>{{ slide.heading }}</h1>{% endif %}
+                        {% if slide.subheading %}<p>{{ slide.subheading }}</p>{% endif %}
+                    </div>
+                {% endif %}
+            </div>
+        {% endif %}
+    {% endfor %}
+    {% if value.slides|length > 1 %}
+        <p class="block-hero__preview-note">
+            Preview shows slide 1 of {{ value.slides|length }}.
+        </p>
+    {% endif %}
+</section>

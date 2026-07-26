@@ -1,0 +1,16 @@
+<section class="block-downloads">
+    <h2>{{ value.heading }}</h2>
+    <ul class="block-downloads__list">
+        {% for f in files %}
+            <li>
+                <div class="block-downloads__meta">
+                    <strong>{{ f.title }}</strong>
+                    {% if f.description %}<span>{{ f.description }}</span>{% endif %}
+                </div>
+                <a href="{% url 'file_download' f.pk %}">Download</a>
+            </li>
+        {% empty %}
+            <li>No files available yet.</li>
+        {% endfor %}
+    </ul>
+</section>
